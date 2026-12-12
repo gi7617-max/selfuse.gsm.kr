@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>셀프유즈 (SELF USE) — 문화 기획 크루</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Noto Serif KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    if (typeof tailwind !== 'undefined') { tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans KR', 'sans-serif'],
+            serif: ['Noto Serif KR', 'serif'],
+          },
+          colors: {
+            beige: {
+              50: '#FBF9F5',
+              100: '#F7F3EC',
+              200: '#EFE7DA',
+              300: '#DFD6C5',
+            },
+            charcoal: {
+              400: '#8F8A82',
+              600: '#5C5852',
+              800: '#33312E',
+              900: '#1F1E1C',
+            },
+            terra: {
+              300: '#D99B7E',
+              500: '#B86B4B',
+              600: '#A35A3C',
+            },
+            sage: {
+              700: '#3D4F42',
+            },
+          },
+        },
+      },
+    }; }
+  </script>
+
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body {
+      background-color: #F7F3EC;
+      color: #1F1E1C;
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+      word-break: keep-all;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 은은한 한지/종이 질감 패턴 */
+    .paper-grain {
+      background-image: radial-gradient(rgba(31, 30, 28, 0.04) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    /* 건축적 그리드 배경 */
+    .architectural-grid {
+      background-image:
+        linear-gradient(to right, rgba(31, 30, 28, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(31, 30, 28, 0.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* SPA 페이지 전환 */
+    .page-view {
+      display: none;
+    }
+    .page-view.active {
+      display: flex;
+    }
+
+    /* 상단 내비게이션 탭 활성 상태 */
+    .nav-tab {
+      position: relative;
+      transition: color 0.2s ease;
+    }
+    .nav-tab.active {
+      color: #1F1E1C;
+      font-weight: 700;
+    }
+    .nav-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 2px;
+      border-radius: 9999px;
+      background-color: #B86B4B;
+    }
+
+    /* 그라데이션 텍스트 스타일 */
+    .text-grad-sunset {
+      background: linear-gradient(120deg, #B86B4B 0%, #C86D51 55%, #D49A42 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #B86B4B;
+    }
+    .text-grad-aurora-warm {
+      background: linear-gradient(120deg, #1F1E1C 0%, #8A4A35 50%, #C86D51 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #1F1E1C;
+    }
+    .text-grad-sage-terracotta {
+      background: linear-gradient(120deg, #3D4F42 0%, #7F6349 55%, #B86B4B 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #3D4F42;
+    }
+    .text-grad-sage-teal {
+      background: linear-gradient(120deg, #2D4A3E 0%, #4E7A6B 65%, #758C68 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #2D4A3E;
+    }
+    .text-grad-plum-terra {
+      background: linear-gradient(120deg, #4A3544 0%, #A85748 60%, #C98A42 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #4A3544;
+    }
+    .text-glow-warm {
+      filter: drop-shadow(0 6px 18px rgba(184, 107, 75, 0.14));
+    }
+
+    /* 브러시 하이라이트 밑줄 (::after 사용으로 그라데이션 텍스트와 충돌 방지) */
+    .brush-highlight-terra,
+    .brush-highlight-sage,
+    .brush-highlight-amber {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+    .brush-highlight-terra::after,
+    .brush-highlight-sage::after,
+    .brush-highlight-amber::after {
+      content: '';
+      position: absolute;
+      left: -0.05em;
+      right: -0.05em;
+      bottom: 0.06em;
+      height: 0.34em;
+      border-radius: 9999px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .brush-highlight-terra::after {
+      background: rgba(217, 155, 126, 0.42);
+    }
+    .brush-highlight-sage::after {
+      background: rgba(154, 168, 148, 0.42);
+    }
+    .brush-highlight-amber::after {
+      background: rgba(212, 154, 66, 0.35);
+    }
+
+    /* 부유 및 궤도 애니메이션 */
+    @keyframes orbitSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(8px); }
+    }
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-orbit-slow {
+      transform-origin: 290px 255px;
+      animation: orbitSlow 46s linear infinite;
+    }
+    .animate-float-slow {
+      animation: floatSlow 7s ease-in-out infinite;
+    }
+    .animate-float-reverse {
+      animation: floatReverse 8s ease-in-out infinite;
+    }
+    .modal-animate {
+      animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 모바일 바텀시트 슬라이드 업 애니메이션 */
+    @keyframes sheetSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(100%);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @media (max-width: 767px) {
+      .mobile-sheet-animate {
+        animation: sheetSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+    }
+
+    /* 모바일 하단 탭 바 활성 상태 스타일 */
+    .bottom-nav-item {
+      position: relative;
+      transition: all 0.22s ease;
+    }
+    .bottom-nav-item.active {
+      color: #B86B4B;
+    }
+    .bottom-nav-item.active .bottom-nav-pill {
+      background-color: rgba(184, 107, 75, 0.14);
+      color: #B86B4B;
+    }
+    .bottom-nav-item.active .bottom-nav-label {
+      color: #1F1E1C;
+      font-weight: 700;
+    }
+
+    /* iOS/Android 입력 시 강제 화면 줌인(확대) 방지: 모바일 최소 16px 고정 */
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-beige-100 text-charcoal-900 antialiased selection:bg-terra-500 selection:text-white min-h-[100dvh] flex flex-col">
+
+  <!-- =====================================================================
+       상단 고정 내비게이션 바 (모바일: 심플 헤더 / 데스크톱: 풀 메뉴)
+  ====================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-[#F7F3EC]/92 backdrop-blur-md border-b border-beige-300/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 h-16 md:h-20 flex items-center justify-between gap-3">
+      <!-- 상단 좌측 단일 SU | 셀프유즈 SELF USE 풀 로고 -->
+      <button
+        type="button"
+        onclick="navigateTo('intro')"
+        aria-label="셀프유즈 브랜드 소개 오픈 페이지로 이동"
+        class="group flex items-center text-left focus:outline-none py-1.5 active:scale-[0.98] transition-transform min-h-[44px]"
+      >
+        <svg
+          viewBox="0 0 560 130"
+          class="h-8 sm:h-9 md:h-11 w-auto select-none transition-transform duration-300 group-hover:scale-[1.02]"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="SU 셀프유즈 SELF USE 공식 로고"
+        >
+          <!-- Left 'S' -->
+          <path
+            d="M96 18 H38 C20 18 10 27 10 42 C10 57 20 66 38 66 H66 C74 66 78 69 78 75 C78 81 73 85 64 85 H32 V68 H12 V77 C12 96 25 108 46 108 H66 C85 108 96 97 96 80 C96 63 85 52 66 52 H39 C31 52 27 49 27 43 C27 37 31 34 39 34 H86 L96 18 Z"
+            fill="#1C1917"
+          />
+          <!-- Right 'U' -->
+          <path
+            d="M108 36 H126 V78 C126 90 133 97 142 97 C151 97 158 90 158 78 V36 H176 V79 C176 101 162 114 142 114 C122 114 108 101 108 79 V36 Z"
+            fill="#1C1917"
+          />
+          <!-- Vertical Divider Line -->
+          <line x1="204" y1="18" x2="204" y2="114" stroke="#1C1917" stroke-width="3" />
+          <!-- Korean Brand Name '셀프유즈' -->
+          <text
+            x="226"
+            y="68"
+            fill="#1C1917"
+            font-family="'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif"
+            font-weight="900"
+            font-size="54"
+            letter-spacing="2"
+          >셀프유즈</text>
+          <!-- English Subtitle 'SELF USE' -->
+          <text
+            x="229"
+            y="104"
+            fill="#1C1917"
+            font-family="'Noto Sans KR', 'Helvetica Neue', Arial, sans-serif"
+            font-weight="600"
+            font-size="21"
+            letter-spacing="13"
+          >SELF USE</text>
+        </svg>
+      </button>
+
+      <!-- 데스크톱 내비게이션 메뉴 (md 이상) -->
+      <nav class="hidden md:flex items-center gap-9" aria-label="주요 메뉴">
+        <button
+          type="button"
+          data-page="intro"
+          onclick="navigateTo('intro')"
+          class="nav-tab active text-sm font-medium text-charcoal-600 hover:text-charcoal-900 py-1"
+        >
+          브랜드 소개
+        </button>
+        <button
+          type="button"
+          data-page="philosophy"
+          onclick="navigateTo('philosophy')"
+          class="nav-tab text-sm font-medium text-charcoal-600 hover:text-charcoal-900 py-1"
+        >
+          브랜드 철학
+        </button>
+        <button
+          type="button"
+          data-page="crew"
+          onclick="navigateTo('crew')"
+          class="nav-tab text-sm font-medium text-charcoal-600 hover:text-charcoal-900 py-1"
+        >
+          크루 소개
+        </button>
+        <button
+          type="button"
+          onclick="openInquiryModal()"
+          class="px-5 py-2.5 rounded-full bg-charcoal-900 hover:bg-terra-500 text-beige-50 text-xs font-semibold tracking-wide transition-all shadow-xs"
+        >
+          협업 문의
+        </button>
+      </nav>
+
+      <!-- 모바일 전용 상단 우측 '빠른 문의' 버튼 (줄바꿈 없이 직관적 메신저 호출) -->
+      <button
+        type="button"
+        onclick="openMessenger()"
+        aria-label="빠른 문의 메신저 열기"
+        class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-full bg-charcoal-900 active:bg-terra-500 active:scale-[0.98] text-beige-50 text-xs font-semibold tracking-tight shadow-xs transition-all shrink-0"
+      >
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>빠른 문의</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       메인 SPA 페이지 컨테이너
+  ====================================================================== -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ===================================================================
+         [오픈 페이지: 브랜드 소개] (100dvh 풀페이지 · 모바일 하단 탭 바 여백 확보)
+    ==================================================================== -->
+    <section
+      id="page-intro"
+      class="page-view active min-h-[100dvh] w-full pt-20 pb-28 sm:pt-24 md:pt-28 md:pb-12 px-5 sm:px-6 md:px-12 flex-col justify-between relative overflow-hidden"
+      style="background: linear-gradient(145deg, #F7F3EC 0%, #EFE7DA 52%, #E6DBC9 100%);"
+    >
+      <!-- 은은한 종이 질감 오버레이 -->
+      <div class="pointer-events-none absolute inset-0 paper-grain opacity-90"></div>
+
+      <!-- 다층 앰비언트 방사형 그라데이션 글로우 -->
+      <div
+        class="pointer-events-none absolute -top-28 -left-20 w-[340px] sm:w-[460px] h-[340px] sm:h-[460px] rounded-full blur-3xl opacity-70"
+        style="background: radial-gradient(circle, rgba(251,249,245,0.95) 0%, rgba(251,249,245,0) 72%);"
+      ></div>
+      <div
+        class="pointer-events-none absolute top-1/4 right-[4%] w-[320px] sm:w-[460px] h-[320px] sm:h-[460px] rounded-full blur-3xl opacity-50"
+        style="background: radial-gradient(circle, rgba(217,155,126,0.38) 0%, rgba(217,155,126,0) 70%);"
+      ></div>
+      <div
+        class="pointer-events-none absolute bottom-20 right-[18%] w-[280px] sm:w-[400px] h-[280px] sm:h-[400px] rounded-full blur-3xl opacity-45"
+        style="background: radial-gradient(circle, rgba(154,168,148,0.34) 0%, rgba(154,168,148,0) 70%);"
+      ></div>
+
+      <!-- 우측 건축적 기하학 오브제 컴포지션 (모바일에서는 텍스트 가독성을 위해 크기·투명도 최적화) -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-14 sm:right-4 lg:right-12 top-24 sm:top-24 md:top-28 w-[220px] sm:w-[370px] lg:w-[470px] h-[280px] sm:h-[450px] lg:h-[530px] opacity-25 sm:opacity-65 lg:opacity-90 select-none z-0"
+      >
+        <svg viewBox="0 0 500 570" class="w-full h-full overflow-visible" fill="none">
+          <defs>
+            <linearGradient id="heroTerraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#D99B7E" stop-opacity="0.52" />
+              <stop offset="55%" stop-color="#E7C2A8" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#F7F3EC" stop-opacity="0.05" />
+            </linearGradient>
+            <linearGradient id="heroSageGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9AA894" stop-opacity="0.46" />
+              <stop offset="100%" stop-color="#DFD6C5" stop-opacity="0.16" />
+            </linearGradient>
+            <linearGradient id="heroArchFill" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FBF9F5" stop-opacity="0.68" />
+              <stop offset="100%" stop-color="#EFE7DA" stop-opacity="0.14" />
+            </linearGradient>
+          </defs>
+
+          <!-- 외곽 회전 점선 동심원 궤도 -->
+          <g class="animate-orbit-slow">
+            <circle cx="290" cy="255" r="200" stroke="#1F1E1C" stroke-opacity="0.11" stroke-width="1" stroke-dasharray="4 7" />
+            <circle cx="290" cy="55" r="4" fill="#B86B4B" fill-opacity="0.7" />
+            <circle cx="490" cy="255" r="3.5" fill="#3D4F42" fill-opacity="0.65" />
+          </g>
+
+          <circle cx="290" cy="255" r="150" stroke="#B86B4B" stroke-opacity="0.2" stroke-width="1" />
+          <line x1="164" y1="42" x2="164" y2="500" stroke="#1F1E1C" stroke-opacity="0.1" stroke-width="1" />
+          <line x1="100" y1="398" x2="455" y2="398" stroke="#1F1E1C" stroke-opacity="0.1" stroke-width="1" />
+          <circle cx="164" cy="398" r="3.5" fill="#1F1E1C" fill-opacity="0.35" />
+
+          <!-- 테라코타 & 샌드 부유 원형 오브제 -->
+          <g class="animate-float-slow">
+            <circle cx="334" cy="184" r="114" fill="url(#heroTerraGrad)" />
+            <circle cx="334" cy="184" r="114" stroke="#B86B4B" stroke-opacity="0.24" stroke-width="1" />
+          </g>
+
+          <!-- 중앙 로만 아치 프레임 -->
+          <path
+            d="M 188 462 L 188 218 C 188 150, 242 96, 310 96 C 378 96, 432 150, 432 218 L 432 462 Z"
+            fill="url(#heroArchFill)"
+            stroke="#1F1E1C"
+            stroke-opacity="0.22"
+            stroke-width="1.25"
+          />
+          <path
+            d="M 208 462 L 208 222 C 208 165, 253 118, 310 118 C 367 118, 412 165, 412 222 L 412 462"
+            stroke="#B86B4B"
+            stroke-opacity="0.28"
+            stroke-width="1"
+          />
+
+          <!-- 하단 우측 소프트 세이지 기하학 반원 -->
+          <g class="animate-float-reverse">
+            <path d="M 234 398 A 102 102 0 0 1 438 398 Z" fill="url(#heroSageGrad)" />
+            <path d="M 234 398 A 102 102 0 0 1 438 398" stroke="#3D4F42" stroke-opacity="0.32" stroke-width="1.2" />
+          </g>
+
+          <circle cx="244" cy="158" r="5" fill="#B86B4B" fill-opacity="0.72" />
+          <rect x="404" y="140" width="9" height="9" transform="rotate(45 404 140)" stroke="#1F1E1C" stroke-opacity="0.35" stroke-width="1.2" />
+        </svg>
+      </div>
+
+      <!-- 상단 영역: 브랜드 소개 -->
+      <div class="max-w-7xl w-full mx-auto relative z-10 pt-2 sm:pt-4 md:pt-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-beige-50/90 backdrop-blur-xs border border-terra-300/70 text-[11px] sm:text-xs font-bold tracking-wider uppercase mb-4 sm:mb-6 shadow-[0_4px_20px_rgba(200,109,81,0.12)]">
+          <span class="w-2 h-2 rounded-full bg-gradient-to-tr from-terra-500 to-amber-500 animate-pulse"></span>
+          <span class="text-grad-sunset">CULTURAL PLANNING CREW · 브랜드 소개</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start">
+          <div class="lg:col-span-7 space-y-4 sm:space-y-6">
+            <h1 class="font-serif text-[26px] sm:text-4xl md:text-5xl lg:text-[50px] font-bold leading-[1.35] sm:leading-[1.28] tracking-tight text-charcoal-900 break-keep">
+              일상의 영감과 지역의 <span class="brush-highlight-terra"><span class="text-grad-sunset">이야기</span></span>를 엮어,<br />
+              <span class="text-grad-aurora-warm text-glow-warm">
+                살아 숨 쉬는 문화적 경험
+              </span>을 만듭니다.
+            </h1>
+
+            <div class="flex items-center gap-3.5 pt-0.5">
+              <span class="text-[10px] sm:text-[11px] font-bold tracking-[0.2em] uppercase text-charcoal-600">CULTURAL STORYTELLING</span>
+              <div class="h-px flex-1 max-w-[160px] sm:max-w-[180px] bg-gradient-to-r from-charcoal-900/25 to-transparent"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 lg:pt-2 space-y-4 sm:space-y-5">
+            <div class="p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-beige-50/88 backdrop-blur-md border border-beige-300/90 shadow-xs space-y-3">
+              <p class="text-[15px] sm:text-base md:text-lg leading-[1.7] text-charcoal-800 break-keep">
+                <strong class="font-extrabold text-grad-sunset">셀프유즈(SELF USE)</strong>는 사람과 공간, 그리고 그 안에 깃든 고유한 <span class="brush-highlight-sage font-semibold text-charcoal-900">이야기</span>를 발굴하여 <span class="font-semibold text-grad-sage-terracotta">감각적인 문화 경험</span>으로 기획하는 문화 기획 크루입니다.
+              </p>
+              <p class="text-sm sm:text-[15px] md:text-base leading-[1.7] text-charcoal-600 break-keep">
+                스쳐 지나갈 수 있는 평범한 하루에 <span class="brush-highlight-amber font-medium text-charcoal-800">따뜻한 서사</span>를 불어넣어, 오래도록 기억되고 다시 찾고 싶은 문화의 쓰임을 설계합니다.
+              </p>
+            </div>
+
+            <!-- 모바일 2열 + 주 액션 풀폭 터치 버튼 배치 -->
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+              <button
+                type="button"
+                onclick="navigateTo('philosophy')"
+                class="min-h-[46px] px-4 sm:px-5 py-3 rounded-2xl sm:rounded-full bg-beige-50/95 hover:bg-beige-200 active:scale-[0.98] border border-beige-300 text-charcoal-900 text-xs sm:text-sm font-semibold transition-all shadow-2xs text-center"
+              >
+                브랜드 철학 보기
+              </button>
+              <button
+                type="button"
+                onclick="navigateTo('crew')"
+                class="min-h-[46px] px-4 sm:px-5 py-3 rounded-2xl sm:rounded-full bg-beige-50/95 hover:bg-beige-200 active:scale-[0.98] border border-beige-300 text-charcoal-900 text-xs sm:text-sm font-semibold transition-all shadow-2xs text-center"
+              >
+                크루 소개 보기
+              </button>
+              <button
+                type="button"
+                onclick="openInquiryModal()"
+                class="col-span-2 sm:col-span-1 min-h-[48px] px-5 py-3 rounded-2xl sm:rounded-full bg-terra-500 hover:bg-terra-600 active:scale-[0.98] text-white text-sm font-semibold transition-all shadow-xs text-center"
+              >
+                협업 문의하기 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 영역: 왼쪽 하단 구석에 'SU | 셀프유즈 SELF USE' 로고 고정 (모바일 하단 탭 바 위 안전 여백 확보) -->
+      <div class="max-w-7xl w-full mx-auto relative z-10 mt-10 sm:mt-14 pt-6 border-t border-charcoal-900/15 flex flex-col md:flex-row md:items-end justify-between gap-4 pr-0 md:pr-48">
+        <div class="flex flex-col items-start">
+          <svg
+            viewBox="0 0 560 130"
+            class="w-[225px] sm:w-[310px] md:w-[370px] h-auto select-none drop-shadow-[0_2px_10px_rgba(28,25,23,0.06)]"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="SU 셀프유즈 SELF USE 공식 브랜드 로고"
+          >
+            <!-- Left 'S' -->
+            <path
+              d="M96 18 H38 C20 18 10 27 10 42 C10 57 20 66 38 66 H66 C74 66 78 69 78 75 C78 81 73 85 64 85 H32 V68 H12 V77 C12 96 25 108 46 108 H66 C85 108 96 97 96 80 C96 63 85 52 66 52 H39 C31 52 27 49 27 43 C27 37 31 34 39 34 H86 L96 18 Z"
+              fill="#1C1917"
+            />
+            <!-- Right 'U' -->
+            <path
+              d="M108 36 H126 V78 C126 90 133 97 142 97 C151 97 158 90 158 78 V36 H176 V79 C176 101 162 114 142 114 C122 114 108 101 108 79 V36 Z"
+              fill="#1C1917"
+            />
+            <!-- Vertical Divider Line -->
+            <line x1="204" y1="18" x2="204" y2="114" stroke="#1C1917" stroke-width="3" />
+            <!-- Korean Brand Name '셀프유즈' -->
+            <text
+              x="226"
+              y="68"
+              fill="#1C1917"
+              font-family="'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif"
+              font-weight="900"
+              font-size="54"
+              letter-spacing="2"
+            >셀프유즈</text>
+            <!-- English Subtitle 'SELF USE' -->
+            <text
+              x="229"
+              y="104"
+              fill="#1C1917"
+              font-family="'Noto Sans KR', 'Helvetica Neue', Arial, sans-serif"
+              font-weight="600"
+              font-size="21"
+              letter-spacing="13"
+            >SELF USE</text>
+          </svg>
+          <p class="mt-2 text-xs font-medium tracking-wide text-charcoal-600">
+            문화 기획 크루 · 세상의 모든 스토리들을 기획합니다
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5 text-xs text-charcoal-600 pb-1">
+          <span class="px-3 py-1 rounded-full bg-beige-50/85 border border-beige-300 font-medium text-charcoal-800">
+            CULTURAL PLANNING CREW
+          </span>
+          <span class="font-serif italic text-charcoal-800">Seoul, Korea</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         [전환 페이지 1: 브랜드 철학]
+    ==================================================================== -->
+    <section
+      id="page-philosophy"
+      class="page-view min-h-[100dvh] w-full pt-22 pb-28 sm:pt-28 md:pt-32 md:pb-24 px-5 sm:px-6 md:px-12 flex-col justify-between relative overflow-hidden"
+      style="background: linear-gradient(160deg, #FBF9F5 0%, #F5EFE4 55%, #ECE3D3 100%);"
+    >
+      <div class="pointer-events-none absolute inset-0 architectural-grid opacity-80"></div>
+      <div
+        class="pointer-events-none absolute -top-24 right-10 w-[340px] sm:w-[440px] h-[340px] sm:h-[440px] rounded-full blur-3xl opacity-45"
+        style="background: radial-gradient(circle, rgba(217,155,126,0.35) 0%, rgba(217,155,126,0) 70%);"
+      ></div>
+      <div
+        class="pointer-events-none absolute bottom-10 -left-16 w-[320px] sm:w-[420px] h-[320px] sm:h-[420px] rounded-full blur-3xl opacity-40"
+        style="background: radial-gradient(circle, rgba(154,168,148,0.35) 0%, rgba(154,168,148,0) 70%);"
+      ></div>
+
+      <div class="max-w-7xl w-full mx-auto relative z-10 pt-2">
+        <!-- 섹션 헤더 -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-14">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-beige-50/90 border border-terra-300/70 text-[11px] sm:text-xs font-bold tracking-wider uppercase mb-4 shadow-[0_4px_16px_rgba(200,109,81,0.1)]">
+              <span class="w-1.5 h-1.5 rounded-full bg-terra-500"></span>
+              <span class="text-grad-sunset">01 · Brand Philosophy</span>
+            </div>
+            <h2 class="font-serif text-[26px] sm:text-4xl md:text-5xl font-bold text-charcoal-900 mb-4 leading-[1.32] break-keep">
+              보이지 않던 가치를 <span class="text-grad-aurora-warm text-glow-warm">선명한 경험</span>으로 바꿉니다,<br />
+              <span class="brush-highlight-terra"><span class="text-grad-sunset">세상에 온전히 쓰임이 되다</span></span>
+            </h2>
+            <p class="text-[15px] sm:text-base md:text-lg text-charcoal-600 leading-[1.7] break-keep">
+              <strong class="font-bold text-grad-sunset">셀프유즈(SELF USE)</strong>는 반짝이고 사라지는 일회성 이벤트보다, 대상이 가진 본래의 이야기와 지역의 결을 깊이 들여다보는 <span class="brush-highlight-sage font-semibold text-charcoal-800">지속 가능한 문화 기획</span>을 추구합니다.
+            </p>
+          </div>
+
+          <div aria-hidden="true" class="hidden lg:flex items-center justify-end shrink-0 pb-2">
+            <svg width="168" height="72" viewBox="0 0 168 72" fill="none">
+              <circle cx="36" cy="36" r="28" stroke="#1F1E1C" stroke-opacity="0.25" stroke-width="1.2" />
+              <circle cx="36" cy="36" r="10" fill="#B86B4B" fill-opacity="0.65" />
+              <path d="M 66 64 L 66 36 A 24 24 0 0 1 114 36 L 114 64 Z" fill="#D99B7E" fill-opacity="0.28" stroke="#B86B4B" stroke-opacity="0.45" stroke-width="1.2" />
+              <rect x="122" y="14" width="36" height="36" rx="18" fill="#9AA894" fill-opacity="0.3" stroke="#3D4F42" stroke-opacity="0.4" stroke-width="1.2" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- 3가지 핵심 기획 가치 카드 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8 mb-10 sm:mb-12">
+          <!-- 가치 01 -->
+          <article
+            class="group relative overflow-hidden rounded-3xl p-6 sm:p-8 md:p-10 border border-beige-300 hover:border-terra-500 transition-all flex flex-col justify-between shadow-xs hover:shadow-[0_14px_34px_rgba(200,109,81,0.14)]"
+            style="background: linear-gradient(155deg, #FBF9F5 0%, #F3ECE0 100%);"
+          >
+            <svg aria-hidden="true" class="pointer-events-none absolute -top-6 -right-6 w-28 sm:w-32 h-28 sm:h-32 opacity-45 group-hover:opacity-75 transition-opacity" viewBox="0 0 120 120" fill="none">
+              <circle cx="90" cy="30" r="54" stroke="#B86B4B" stroke-opacity="0.35" stroke-width="1.2" />
+              <circle cx="90" cy="30" r="34" fill="#D99B7E" fill-opacity="0.16" />
+            </svg>
+
+            <div class="relative z-10">
+              <div class="flex items-center justify-between mb-6">
+                <div
+                  class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-beige-50 flex items-center justify-center font-serif font-bold text-base sm:text-lg shadow-xs"
+                  style="background: linear-gradient(135deg, #23201E 0%, #C86D51 75%, #D49A42 100%);"
+                >
+                  01
+                </div>
+                <svg aria-hidden="true" width="54" height="36" viewBox="0 0 54 36" fill="none">
+                  <circle cx="19" cy="18" r="13" fill="#D99B7E" fill-opacity="0.32" stroke="#1F1E1C" stroke-width="1.3" />
+                  <circle cx="35" cy="18" r="13" stroke="#B86B4B" stroke-width="1.3" />
+                  <circle cx="27" cy="18" r="3" fill="#1F1E1C" />
+                </svg>
+              </div>
+              <h3 class="font-serif text-lg sm:text-xl md:text-2xl font-bold mb-3 text-grad-sunset">
+                지역과 일상 속 스토리 발굴
+              </h3>
+              <p class="text-[14px] sm:text-base text-charcoal-600 leading-[1.7] break-keep">
+                겉을 꾸미는 화려한 장치보다 공간과 사람, 지역이 품고 있는 <span class="brush-highlight-terra font-medium text-charcoal-800">고유한 서사</span>를 먼저 찾습니다. 평범한 일상 속에서 길어 올린 진정성 있는 이야기가 가장 깊은 울림을 만든다고 믿습니다.
+              </p>
+            </div>
+            <div class="relative z-10 mt-6 pt-4 border-t border-beige-300 flex items-center justify-between text-xs font-bold text-grad-sunset">
+              <span>STORY DISCOVERY</span>
+              <span>#일상과지역의서사</span>
+            </div>
+          </article>
+
+          <!-- 가치 02 -->
+          <article
+            class="group relative overflow-hidden rounded-3xl p-6 sm:p-8 md:p-10 border border-beige-300 hover:border-sage-700 transition-all flex flex-col justify-between shadow-xs hover:shadow-[0_14px_34px_rgba(70,102,82,0.14)]"
+            style="background: linear-gradient(155deg, #FBF9F5 0%, #F2EAE0 100%);"
+          >
+            <svg aria-hidden="true" class="pointer-events-none absolute -top-4 -right-4 w-28 sm:w-32 h-28 sm:h-32 opacity-45 group-hover:opacity-75 transition-opacity" viewBox="0 0 120 120" fill="none">
+              <path d="M 48 100 L 48 52 A 36 36 0 0 1 120 52 L 120 100 Z" fill="#9AA894" fill-opacity="0.18" stroke="#3D4F42" stroke-opacity="0.35" stroke-width="1.2" />
+            </svg>
+
+            <div class="relative z-10">
+              <div class="flex items-center justify-between mb-6">
+                <div
+                  class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-beige-50 flex items-center justify-center font-serif font-bold text-base sm:text-lg shadow-xs"
+                  style="background: linear-gradient(135deg, #2D4A3E 0%, #4E7A6B 68%, #8A9A68 100%);"
+                >
+                  02
+                </div>
+                <svg aria-hidden="true" width="54" height="36" viewBox="0 0 54 36" fill="none">
+                  <path d="M 10 32 L 10 18 A 11 11 0 0 1 32 18 L 32 32 Z" fill="#9AA894" fill-opacity="0.35" stroke="#1F1E1C" stroke-width="1.3" />
+                  <rect x="25" y="10" width="19" height="22" rx="3" stroke="#3D4F42" stroke-width="1.3" />
+                </svg>
+              </div>
+              <h3 class="font-serif text-lg sm:text-xl md:text-2xl font-bold mb-3 text-grad-sage-teal">
+                감각적 콘텐츠 경험 설계
+              </h3>
+              <p class="text-[14px] sm:text-base text-charcoal-600 leading-[1.7] break-keep">
+                발굴한 이야기가 대중과 자연스럽게 만날 수 있도록 공간, 전시, 프로그램 등 가장 어울리는 형식을 디자인합니다. 참여하는 모든 이들이 <span class="brush-highlight-sage font-medium text-charcoal-800">이야기의 주인공</span>이 되는 입체적인 현장을 만듭니다.
+              </p>
+            </div>
+            <div class="relative z-10 mt-6 pt-4 border-t border-beige-300 flex items-center justify-between text-xs font-bold text-grad-sage-teal">
+              <span>EXPERIENCE DESIGN</span>
+              <span>#감각적경험설계</span>
+            </div>
+          </article>
+
+          <!-- 가치 03 -->
+          <article
+            class="group relative overflow-hidden rounded-3xl p-6 sm:p-8 md:p-10 border border-beige-300 hover:border-terra-500 transition-all flex flex-col justify-between shadow-xs hover:shadow-[0_14px_34px_rgba(168,87,72,0.14)]"
+            style="background: linear-gradient(155deg, #FBF9F5 0%, #EFE8DC 100%);"
+          >
+            <svg aria-hidden="true" class="pointer-events-none absolute -top-5 -right-5 w-28 sm:w-32 h-28 sm:h-32 opacity-45 group-hover:opacity-75 transition-opacity" viewBox="0 0 120 120" fill="none">
+              <rect x="52" y="10" width="58" height="58" rx="14" transform="rotate(15 52 10)" fill="#D99B7E" fill-opacity="0.16" stroke="#1F1E1C" stroke-opacity="0.22" stroke-width="1.2" />
+            </svg>
+
+            <div class="relative z-10">
+              <div class="flex items-center justify-between mb-6">
+                <div
+                  class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl text-beige-50 flex items-center justify-center font-serif font-bold text-base sm:text-lg shadow-xs"
+                  style="background: linear-gradient(135deg, #4A3544 0%, #A85748 62%, #C98A42 100%);"
+                >
+                  03
+                </div>
+                <svg aria-hidden="true" width="54" height="36" viewBox="0 0 54 36" fill="none">
+                  <path d="M 8 24 A 12 12 0 0 1 32 24 Z" fill="#D99B7E" fill-opacity="0.4" stroke="#1F1E1C" stroke-width="1.3" />
+                  <path d="M 22 12 A 12 12 0 0 0 46 12 Z" fill="#9AA894" fill-opacity="0.4" stroke="#3D4F42" stroke-width="1.3" />
+                </svg>
+              </div>
+              <h3 class="font-serif text-lg sm:text-xl md:text-2xl font-bold mb-3 text-grad-plum-terra">
+                지속 가능한 로컬·문화 협업
+              </h3>
+              <p class="text-[14px] sm:text-base text-charcoal-600 leading-[1.7] break-keep">
+                창작자, 로컬 브랜드, 지역 커뮤니티와의 <span class="brush-highlight-amber font-medium text-charcoal-800">열린 파트너십</span>을 지향합니다. 단발성 소비에 그치지 않고 함께 성장하며 오래도록 숨 쉬는 건강한 문화 생태계를 일궈갑니다.
+              </p>
+            </div>
+            <div class="relative z-10 mt-6 pt-4 border-t border-beige-300 flex items-center justify-between text-xs font-bold text-grad-plum-terra">
+              <span>SUSTAINABLE COLLAB</span>
+              <span>#지속가능한협업</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- 브랜드 철학 하단 중앙 공식 로고 시그니처 바 -->
+        <div class="my-6 sm:my-8 flex items-center justify-center gap-4 sm:gap-8">
+          <div class="h-px flex-1 bg-gradient-to-r from-transparent via-charcoal-900/20 to-charcoal-900/25"></div>
+          <div class="px-5 py-2.5 rounded-2xl bg-beige-50/85 border border-beige-300/90 shadow-2xs">
+            <svg viewBox="0 0 560 130" class="h-7 sm:h-9 w-auto select-none" fill="none">
+              <path d="M96 18 H38 C20 18 10 27 10 42 C10 57 20 66 38 66 H66 C74 66 78 69 78 75 C78 81 73 85 64 85 H32 V68 H12 V77 C12 96 25 108 46 108 H66 C85 108 96 97 96 80 C96 63 85 52 66 52 H39 C31 52 27 49 27 43 C27 37 31 34 39 34 H86 L96 18 Z" fill="#1C1917" />
+              <path d="M108 36 H126 V78 C126 90 133 97 142 97 C151 97 158 90 158 78 V36 H176 V79 C176 101 162 114 142 114 C122 114 108 101 108 79 V36 Z" fill="#1C1917" />
+              <line x1="204" y1="18" x2="204" y2="114" stroke="#1C1917" stroke-width="3" />
+              <text x="226" y="68" fill="#1C1917" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="54" letter-spacing="2">셀프유즈</text>
+              <text x="229" y="104" fill="#1C1917" font-family="'Noto Sans KR', sans-serif" font-weight="600" font-size="21" letter-spacing="13">SELF USE</text>
+            </svg>
+          </div>
+          <div class="h-px flex-1 bg-gradient-to-l from-transparent via-charcoal-900/20 to-charcoal-900/25"></div>
+        </div>
+
+        <!-- 하단 내비게이션 이동 버튼 -->
+        <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-3 pt-4 border-t border-beige-300">
+          <button
+            type="button"
+            onclick="navigateTo('intro')"
+            class="min-h-[46px] px-4 sm:px-5 py-3 rounded-2xl sm:rounded-full bg-beige-50/90 border border-beige-300 hover:border-charcoal-900 active:scale-[0.98] text-charcoal-900 text-xs sm:text-sm font-medium transition-all text-center"
+          >
+            ← 브랜드 소개로
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('crew')"
+            class="min-h-[46px] px-4 sm:px-6 py-3 rounded-2xl sm:rounded-full bg-charcoal-900 hover:bg-terra-500 active:scale-[0.98] text-beige-50 text-xs sm:text-sm font-semibold transition-all text-center"
+          >
+            크루 소개 보기 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         [전환 페이지 2: 크루 소개]
+    ==================================================================== -->
+    <section
+      id="page-crew"
+      class="page-view min-h-[100dvh] w-full pt-22 pb-28 sm:pt-28 md:pt-32 md:pb-24 px-5 sm:px-6 md:px-12 flex-col justify-between relative overflow-hidden"
+      style="background: linear-gradient(150deg, #F7F3EC 0%, #EFE7DA 56%, #E5D9C7 100%);"
+    >
+      <div class="pointer-events-none absolute inset-0 paper-grain opacity-90"></div>
+      <div
+        class="pointer-events-none absolute top-20 right-[12%] w-[320px] sm:w-[420px] h-[320px] sm:h-[420px] rounded-full blur-3xl opacity-50"
+        style="background: radial-gradient(circle, rgba(217,155,126,0.34) 0%, rgba(217,155,126,0) 70%);"
+      ></div>
+      <div
+        class="pointer-events-none absolute bottom-12 left-[8%] w-[300px] sm:w-[380px] h-[300px] sm:h-[380px] rounded-full blur-3xl opacity-45"
+        style="background: radial-gradient(circle, rgba(154,168,148,0.34) 0%, rgba(154,168,148,0) 70%);"
+      ></div>
+
+      <div class="max-w-7xl w-full mx-auto relative z-10 pt-2">
+        <!-- 핵심 슬로건 헤더 -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 sm:mb-14">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-beige-50/90 border border-terra-300/70 text-[11px] sm:text-xs font-bold tracking-wider uppercase mb-4 shadow-[0_4px_16px_rgba(200,109,81,0.1)]">
+              <span class="w-1.5 h-1.5 rounded-full bg-terra-500"></span>
+              <span class="text-grad-sage-terracotta">02 · About Our Crew</span>
+            </div>
+            <h2 class="font-serif text-[26px] sm:text-4xl md:text-5xl font-bold leading-[1.32] break-keep text-grad-aurora-warm text-glow-warm">
+              “우리 크루는 세상의 모든 스토리들을 기획합니다.”
+            </h2>
+
+            <!-- 모바일에서도 한눈에 들어오는 핵심 요약 배지 3종 -->
+            <div class="flex flex-wrap items-center gap-2 mt-4">
+              <span class="px-3 py-1 rounded-full bg-beige-50/90 border border-beige-300 text-xs font-semibold text-charcoal-800">
+                문화 스토리텔링 기획
+              </span>
+              <span class="px-3 py-1 rounded-full bg-beige-50/90 border border-beige-300 text-xs font-semibold text-charcoal-800">
+                로컬 · 공간 프로그램
+              </span>
+              <span class="px-3 py-1 rounded-full bg-beige-50/90 border border-beige-300 text-xs font-semibold text-charcoal-800">
+                크리에이티브 컬렉티브
+              </span>
+            </div>
+          </div>
+
+          <div aria-hidden="true" class="hidden lg:flex items-center justify-end shrink-0 pb-1">
+            <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+              <circle cx="42" cy="42" r="36" stroke="#1F1E1C" stroke-opacity="0.2" stroke-width="1.2" stroke-dasharray="3 5" />
+              <circle cx="42" cy="42" r="22" stroke="#B86B4B" stroke-opacity="0.4" stroke-width="1.2" />
+              <path d="M 42 14 L 46 38 L 70 42 L 46 46 L 42 70 L 38 46 L 14 42 L 38 38 Z" fill="#B86B4B" fill-opacity="0.45" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- 3인 리더십 프로필 카드 그리드 (유주영 대표 · 박수현 총괄디렉팅 이사 · 김동섭 협업 마케팅 본부장) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-7 items-stretch mb-8 sm:mb-10">
+          <!-- 01. 대표 유주영 (CEO / Founder) -->
+          <article
+            class="group relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-beige-300 hover:border-terra-500 transition-all shadow-sm hover:shadow-[0_14px_34px_rgba(200,109,81,0.14)] flex flex-col justify-between"
+            style="background: linear-gradient(160deg, #FBF9F5 0%, #F2EAE0 100%);"
+          >
+            <svg aria-hidden="true" class="pointer-events-none absolute -bottom-10 -right-10 w-52 h-52 opacity-45 group-hover:opacity-70 transition-opacity" viewBox="0 0 220 220" fill="none">
+              <circle cx="145" cy="120" r="76" fill="#D99B7E" fill-opacity="0.24" />
+              <path d="M 75 210 L 75 115 A 55 55 0 0 1 185 115 L 185 210 Z" stroke="#1F1E1C" stroke-opacity="0.16" stroke-width="1.3" />
+              <circle cx="130" cy="60" r="4" fill="#B86B4B" fill-opacity="0.65" />
+            </svg>
+
+            <div class="relative z-10">
+              <div class="flex items-center justify-between gap-2 mb-6">
+                <span
+                  class="px-3.5 py-1 rounded-full text-beige-50 text-xs font-bold tracking-wide shadow-2xs"
+                  style="background: linear-gradient(115deg, #23201E 0%, #B86B4B 72%, #D49A42 100%);"
+                >
+                  대표 · CEO / Founder
+                </span>
+                <span class="text-[11px] font-bold tracking-wider text-grad-sunset">LEADERSHIP 01</span>
+              </div>
+
+              <div class="flex items-center gap-4 mb-6">
+                <div
+                  class="w-16 h-16 sm:w-18 sm:h-18 px-2.5 py-2.5 rounded-2xl border border-terra-300/85 flex flex-col items-center justify-center shrink-0 shadow-[0_6px_20px_rgba(200,109,81,0.15)]"
+                  style="background: linear-gradient(135deg, #FBF9F5 0%, #EFE0CE 55%, #E3D3BE 100%);"
+                >
+                  <span class="text-[10px] font-bold text-grad-sunset tracking-wider">대표</span>
+                  <span class="font-serif text-base sm:text-lg font-bold text-grad-aurora-warm mt-0.5">유주영</span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-grad-sunset mb-0.5">CEO / Founder</p>
+                  <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight text-charcoal-900">유주영</h3>
+                  <p class="text-xs text-charcoal-600 mt-0.5">셀프유즈 대표 · 총괄 비전 & 세계관 설계</p>
+                </div>
+              </div>
+
+              <blockquote class="p-4 sm:p-5 rounded-2xl bg-beige-100/90 backdrop-blur-xs border-l-4 border-terra-500 text-charcoal-800 text-[14px] sm:text-[15px] leading-[1.72] mb-6 break-keep">
+                “크루의 중심에서 비전과 방향성을 제시하며, 흩어진 영감들을 하나의 완성된 세계관과 <span class="brush-highlight-terra font-semibold text-charcoal-900">지속 가능한 문화적 가치</span>로 엮어내는 총괄 리더입니다. 모든 기획이 단순한 아이디어를 넘어 사람들의 마음을 움직이는 실제 경험으로 구현되도록 크루 전체를 이끕니다.”
+              </blockquote>
+            </div>
+
+            <div class="relative z-10 pt-4 border-t border-beige-300/80 flex items-center justify-between gap-2 text-xs text-charcoal-600">
+              <svg viewBox="0 0 560 130" class="h-6 sm:h-7 w-auto opacity-90" fill="none">
+                <path d="M96 18 H38 C20 18 10 27 10 42 C10 57 20 66 38 66 H66 C74 66 78 69 78 75 C78 81 73 85 64 85 H32 V68 H12 V77 C12 96 25 108 46 108 H66 C85 108 96 97 96 80 C96 63 85 52 66 52 H39 C31 52 27 49 27 43 C27 37 31 34 39 34 H86 L96 18 Z" fill="#1C1917" />
+                <path d="M108 36 H126 V78 C126 90 133 97 142 97 C151 97 158 90 158 78 V36 H176 V79 C176 101 162 114 142 114 C122 114 108 101 108 79 V36 Z" fill="#1C1917" />
+                <line x1="204" y1="18" x2="204" y2="114" stroke="#1C1917" stroke-width="3" />
+                <text x="226" y="68" fill="#1C1917" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="54" letter-spacing="2">셀프유즈</text>
+                <text x="229" y="104" fill="#1C1917" font-family="'Noto Sans KR', sans-serif" font-weight="600" font-size="21" letter-spacing="13">SELF USE</text>
+              </svg>
+              <span class="font-semibold text-grad-sunset shrink-0">#비전총괄</span>
+            </div>
+          </article>
+
+          <!-- 02. 총괄디렉팅 이사 박수현 (Chief Creative Director) -->
+          <article
+            class="group relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-beige-300 hover:border-sage-700 transition-all shadow-sm hover:shadow-[0_14px_34px_rgba(70,102,82,0.14)] flex flex-col justify-between"
+            style="background: linear-gradient(160deg, #FBF9F5 0%, #F1ECE2 100%);"
+          >
+            <svg aria-hidden="true" class="pointer-events-none absolute -bottom-8 -right-8 w-52 h-52 opacity-45 group-hover:opacity-70 transition-opacity" viewBox="0 0 220 220" fill="none">
+              <path d="M 86 205 L 86 112 A 54 54 0 0 1 194 112 L 194 205 Z" fill="#9AA894" fill-opacity="0.22" stroke="#3D4F42" stroke-opacity="0.25" stroke-width="1.3" />
+              <rect x="64" y="68" width="54" height="54" rx="14" stroke="#1F1E1C" stroke-opacity="0.14" stroke-width="1.2" />
+            </svg>
+
+            <div class="relative z-10">
+              <div class="flex items-center justify-between gap-2 mb-6">
+                <span
+                  class="px-3.5 py-1 rounded-full text-beige-50 text-xs font-bold tracking-wide shadow-2xs"
+                  style="background: linear-gradient(115deg, #2D4A3E 0%, #4E7A6B 68%, #8A9A68 100%);"
+                >
+                  총괄디렉팅 이사 · CCD
+                </span>
+                <span class="text-[11px] font-bold tracking-wider text-grad-sage-teal">LEADERSHIP 02</span>
+              </div>
+
+              <div class="flex items-center gap-4 mb-6">
+                <div
+                  class="w-16 h-16 sm:w-18 sm:h-18 px-2.5 py-2.5 rounded-2xl border border-sage-700/35 flex flex-col items-center justify-center shrink-0 shadow-[0_6px_20px_rgba(70,102,82,0.14)]"
+                  style="background: linear-gradient(135deg, #FBF9F5 0%, #E6EDE5 55%, #D9E2D7 100%);"
+                >
+                  <span class="text-[10px] font-bold text-grad-sage-teal tracking-wider">이사</span>
+                  <span class="font-serif text-base sm:text-lg font-bold text-charcoal-900 mt-0.5">박수현</span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-grad-sage-teal mb-0.5">Chief Creative Director</p>
+                  <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight text-charcoal-900">박수현</h3>
+                  <p class="text-xs text-charcoal-600 mt-0.5">총괄디렉팅 이사 · 크리에이티브 & 연출 총괄</p>
+                </div>
+              </div>
+
+              <blockquote class="p-4 sm:p-5 rounded-2xl bg-beige-100/90 backdrop-blur-xs border-l-4 border-sage-700 text-charcoal-800 text-[14px] sm:text-[15px] leading-[1.72] mb-6 break-keep">
+                “프로젝트의 핵심 콘셉트 설계부터 공간·비주얼·경험 연출까지 크리에이티브 전반을 진두지휘합니다. 브랜드의 고유한 서사가 가장 <span class="brush-highlight-sage font-semibold text-charcoal-900">감각적이고 입체적인 장면</span>으로 기억될 수 있도록 기획의 밀도와 완성도를 책임집니다.”
+              </blockquote>
+            </div>
+
+            <div class="relative z-10 pt-4 border-t border-beige-300/80 flex items-center justify-between gap-2 text-xs text-charcoal-600">
+              <svg viewBox="0 0 560 130" class="h-6 sm:h-7 w-auto opacity-90" fill="none">
+                <path d="M96 18 H38 C20 18 10 27 10 42 C10 57 20 66 38 66 H66 C74 66 78 69 78 75 C78 81 73 85 64 85 H32 V68 H12 V77 C12 96 25 108 46 108 H66 C85 108 96 97 96 80 C96 63 85 52 66 52 H39 C31 52 27 49 27 43 C27 37 31 34 39 34 H86 L96 18 Z" fill="#1C1917" />
+                <path d="M108 36 H126 V78 C126 90 133 97 142 97 C151 97 158 90 158 78 V36 H176 V79 C176 101 162 114 142 114 C122 114 108 101 108 79 V36 Z" fill="#1C1917" />
+                <line x1="204" y1="18" x2="204" y2="114" stroke="#1C1917" stroke-width="3" />
+                <text x="226" y="68" fill="#1C1917" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="54" letter-spacing="2">셀프유즈</text>
+                <text x="229" y="104" fill="#1C1917" font-family="'Noto Sans KR', sans-serif" font-weight="600" font-size="21" letter-spacing="13">SELF USE</text>
+              </svg>
+              <span class="font-semibold text-grad-sage-teal shrink-0">#크리에이티브총괄</span>
+            </div>
+          </article>
+
+          <!-- 03. 협업 마케팅 본부장 김동섭 (Head of Partnership & Marketing) -->
+          <article
+            class="group relative overflow-hidden rounded-3xl p-6 sm:p-8 border border-beige-300 hover:border-terra-500 transition-all shadow-sm hover:shadow-[0_14px_34px_rgba(168,87,72,0.14)] flex flex-col justify-between"
+            style="background: linear-gradient(160deg, #FBF9F5 0%, #EFE7DA 100%);"
+          >
+            <svg aria-hidden="true" class="pointer-events-none absolute -bottom-10 -right-10 w-52 h-52 opacity-45 group-hover:opacity-70 transition-opacity" viewBox="0 0 220 220" fill="none">
+              <circle cx="122" cy="135" r="46" fill="#D99B7E" fill-opacity="0.2" stroke="#B86B4B" stroke-opacity="0.25" stroke-width="1.2" />
+              <circle cx="162" cy="115" r="46" fill="#9AA894" fill-opacity="0.2" stroke="#1F1E1C" stroke-opacity="0.16" stroke-width="1.2" />
+            </svg>
+
+            <div class="relative z-10">
+              <div class="flex items-center justify-between gap-2 mb-6">
+                <span
+                  class="px-3.5 py-1 rounded-full text-beige-50 text-xs font-bold tracking-wide shadow-2xs"
+                  style="background: linear-gradient(115deg, #4A3544 0%, #A85748 62%, #C98A42 100%);"
+                >
+                  협업 마케팅 본부장
+                </span>
+                <span class="text-[11px] font-bold tracking-wider text-grad-plum-terra">LEADERSHIP 03</span>
+              </div>
+
+              <div class="flex items-center gap-4 mb-6">
+                <div
+                  class="w-16 h-16 sm:w-18 sm:h-18 px-2.5 py-2.5 rounded-2xl border border-terra-300/80 flex flex-col items-center justify-center shrink-0 shadow-[0_6px_20px_rgba(168,87,72,0.14)]"
+                  style="background: linear-gradient(135deg, #FBF9F5 0%, #EFE2DA 55%, #E4D2C7 100%);"
+                >
+                  <span class="text-[10px] font-bold text-grad-plum-terra tracking-wider">본부장</span>
+                  <span class="font-serif text-base sm:text-lg font-bold text-charcoal-900 mt-0.5">김동섭</span>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-grad-plum-terra mb-0.5">Head of Partnership & Marketing</p>
+                  <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight text-charcoal-900">김동섭</h3>
+                  <p class="text-xs text-charcoal-600 mt-0.5">협업 마케팅 본부장 · 대외 제휴 & 브랜드 확장</p>
+                </div>
+              </div>
+
+              <blockquote class="p-4 sm:p-5 rounded-2xl bg-beige-100/90 backdrop-blur-xs border-l-4 border-[#A85748] text-charcoal-800 text-[14px] sm:text-[15px] leading-[1.72] mb-6 break-keep">
+                “외부 브랜드, 지자체, 크리에이터와의 전략적 제휴와 공동 프로모션을 총괄하며 스토리의 확장성과 시장 접점을 설계합니다. <span class="brush-highlight-amber font-semibold text-charcoal-900">다각도의 협업 시너지</span>와 정교한 커뮤니케이션 전략으로 셀프유즈의 프로젝트가 더 넓은 세상과 만나도록 이끕니다.”
+              </blockquote>
+            </div>
+
+            <div class="relative z-10 pt-4 border-t border-beige-300/80 flex items-center justify-between gap-2 text-xs text-charcoal-600">
+              <svg viewBox="0 0 560 130" class="h-6 sm:h-7 w-auto opacity-90" fill="none">
+                <path d="M96 18 H38 C20 18 10 27 10 42 C10 57 20 66 38 66 H66 C74 66 78 69 78 75 C78 81 73 85 64 85 H32 V68 H12 V77 C12 96 25 108 46 108 H66 C85 108 96 97 96 80 C96 63 85 52 66 52 H39 C31 52 27 49 27 43 C27 37 31 34 39 34 H86 L96 18 Z" fill="#1C1917" />
+                <path d="M108 36 H126 V78 C126 90 133 97 142 97 C151 97 158 90 158 78 V36 H176 V79 C176 101 162 114 142 114 C122 114 108 101 108 79 V36 Z" fill="#1C1917" />
+                <line x1="204" y1="18" x2="204" y2="114" stroke="#1C1917" stroke-width="3" />
+                <text x="226" y="68" fill="#1C1917" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="54" letter-spacing="2">셀프유즈</text>
+                <text x="229" y="104" fill="#1C1917" font-family="'Noto Sans KR', sans-serif" font-weight="600" font-size="21" letter-spacing="13">SELF USE</text>
+              </svg>
+              <span class="font-semibold text-grad-plum-terra shrink-0">#협업마케팅총괄</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- 4대 핵심 기획 영역 카드 섹션 -->
+        <div
+          class="relative overflow-hidden rounded-3xl p-6 sm:p-8 md:p-10 border border-beige-300 shadow-sm flex flex-col justify-between mb-8 sm:mb-10"
+          style="background: linear-gradient(160deg, #FBF9F5 0%, #F4EDE2 100%);"
+        >
+          <div class="relative z-10">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6 sm:mb-8">
+              <div>
+                <span class="text-xs font-bold tracking-wider uppercase text-grad-sage-teal">Collaborative Ethos & Core Domains</span>
+                <h3 class="font-serif text-xl sm:text-2xl md:text-3xl font-bold text-charcoal-900 mt-1.5 leading-snug break-keep">
+                  경계 없는 시선으로 <span class="text-grad-aurora-warm">이야기를 엮는</span> 4대 핵심 기획 영역
+                </h3>
+              </div>
+              <p class="text-xs sm:text-sm text-charcoal-600 max-w-md break-keep">
+                세 명의 리더십을 중심으로 콘텐츠 에디터, 공간 디렉터, 디자이너가 프로젝트에 맞춰 유연하게 결합합니다.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+              <div class="p-4 sm:p-5 rounded-2xl bg-beige-100/90 border border-beige-300/80 hover:border-terra-500/70 transition-colors">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-grad-sunset">01 · LOCAL FESTIVAL</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-terra-500 to-amber-400"></span>
+                </div>
+                <h4 class="font-bold text-base mb-1.5 text-grad-sunset">로컬·지역 문화 축제 기획</h4>
+                <p class="text-xs sm:text-sm text-charcoal-600 leading-relaxed">지역의 정취와 사람들의 일상이 어우러지는 체험형 문화 축제 및 로컬 프로그램을 기획합니다.</p>
+              </div>
+
+              <div class="p-4 sm:p-5 rounded-2xl bg-beige-100/90 border border-beige-300/80 hover:border-sage-700/70 transition-colors">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-grad-sage-teal">02 · BRAND STORY</span>
+                  <span class="w-2.5 h-2.5 rounded-xs rotate-45 bg-gradient-to-tr from-sage-700 to-emerald-500"></span>
+                </div>
+                <h4 class="font-bold text-base mb-1.5 text-grad-sage-teal">브랜드 스토리텔링 & 콘텐츠</h4>
+                <p class="text-xs sm:text-sm text-charcoal-600 leading-relaxed">브랜드가 지닌 고유한 서사를 언어와 감각적인 에디토리얼 콘텐츠로 구체화합니다.</p>
+              </div>
+
+              <div class="p-4 sm:p-5 rounded-2xl bg-beige-100/90 border border-beige-300/80 hover:border-sage-700/70 transition-colors">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-grad-sage-terracotta">03 · COLLABORATION</span>
+                  <span class="w-3 h-1.5 rounded-t-full bg-gradient-to-r from-sage-700 to-terra-500"></span>
+                </div>
+                <h4 class="font-bold text-base mb-1.5 text-grad-sage-terracotta">크리에이터·IP 컬래버레이션</h4>
+                <p class="text-xs sm:text-sm text-charcoal-600 leading-relaxed">창작자, 브랜드, IP 간의 전략적 파트너십과 공동 프로모션을 설계합니다.</p>
+              </div>
+
+              <div class="p-4 sm:p-5 rounded-2xl bg-beige-100/90 border border-beige-300/80 hover:border-terra-500/70 transition-colors">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold text-grad-plum-terra">04 · EXPERIENCE SPACE</span>
+                  <span class="w-2.5 h-2.5 rounded-full border-2 border-terra-500"></span>
+                </div>
+                <h4 class="font-bold text-base mb-1.5 text-grad-plum-terra">온·오프라인 경험 공간 연출</h4>
+                <p class="text-xs sm:text-sm text-charcoal-600 leading-relaxed">이야기의 주인공이 되어 머물 수 있는 입체적인 팝업 및 전시 공간을 연출합니다.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-6 sm:mt-8 pt-5 border-t border-beige-300/80 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+            <button
+              type="button"
+              onclick="navigateTo('philosophy')"
+              class="min-h-[46px] px-4 py-2.5 rounded-2xl sm:rounded-full bg-beige-200/80 hover:bg-beige-300 active:scale-[0.98] text-charcoal-900 text-xs font-semibold transition-all text-center"
+            >
+              ← 브랜드 철학
+            </button>
+            <button
+              type="button"
+              onclick="navigateTo('intro')"
+              class="min-h-[46px] px-4 py-2.5 rounded-2xl sm:rounded-full bg-beige-200/80 hover:bg-beige-300 active:scale-[0.98] text-charcoal-900 text-xs font-semibold transition-all text-center"
+            >
+              오픈 페이지로
+            </button>
+            <button
+              type="button"
+              onclick="openInquiryModal()"
+              class="col-span-2 sm:col-span-1 min-h-[48px] px-6 py-2.5 rounded-2xl sm:rounded-full bg-charcoal-900 hover:bg-terra-500 active:scale-[0.98] text-beige-50 text-xs sm:text-sm font-semibold transition-all text-center"
+            >
+              협업 문의하기
+            </button>
+          </div>
+        </div>
+
+        <!-- 크루 소개 하단 매니페스토 배너 -->
+        <div
+          class="relative overflow-hidden rounded-3xl p-6 sm:p-10 md:p-12 border border-beige-300/90 text-center shadow-xs"
+          style="background: linear-gradient(135deg, rgba(251,249,245,0.92) 0%, rgba(239,231,218,0.92) 100%);"
+        >
+          <div class="relative z-10 max-w-2xl mx-auto space-y-2.5">
+            <p class="text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase text-grad-sunset">CREW MANIFESTO · SELF USE</p>
+            <p class="font-serif text-lg sm:text-2xl md:text-3xl font-bold text-charcoal-900 leading-snug break-keep">
+              당신의 공간과 브랜드가 가진 고유한 이야기를<br class="hidden sm:inline" />
+              <span class="text-grad-aurora-warm">가장 빛나는 문화의 언어</span>로 완성합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       모바일 전용 하단 고정 탭 바 (Bottom Navigation Bar · 한손 엄지 조작)
+  ====================================================================== -->
+  <nav
+    aria-label="모바일 하단 메뉴"
+    class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F7F3EC]/94 backdrop-blur-lg border-t border-beige-300/95 shadow-[0_-6px_24px_rgba(31,30,28,0.06)]"
+    style="padding-bottom: env(safe-area-inset-bottom, 0px);"
+  >
+    <div class="grid grid-cols-4 h-16 px-1.5">
+      <!-- 탭 1: 브랜드 소개 -->
+      <button
+        type="button"
+        data-page="intro"
+        onclick="navigateTo('intro')"
+        class="bottom-nav-item active flex flex-col items-center justify-center gap-0.5 text-charcoal-600 active:scale-[0.95] min-h-[48px]"
+      >
+        <span class="bottom-nav-pill w-10 h-7 rounded-full flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label text-[11px] font-medium tracking-tight">브랜드 소개</span>
+      </button>
+
+      <!-- 탭 2: 브랜드 철학 -->
+      <button
+        type="button"
+        data-page="philosophy"
+        onclick="navigateTo('philosophy')"
+        class="bottom-nav-item flex flex-col items-center justify-center gap-0.5 text-charcoal-600 active:scale-[0.95] min-h-[48px]"
+      >
+        <span class="bottom-nav-pill w-10 h-7 rounded-full flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label text-[11px] font-medium tracking-tight">브랜드 철학</span>
+      </button>
+
+      <!-- 탭 3: 크루 소개 -->
+      <button
+        type="button"
+        data-page="crew"
+        onclick="navigateTo('crew')"
+        class="bottom-nav-item flex flex-col items-center justify-center gap-0.5 text-charcoal-600 active:scale-[0.95] min-h-[48px]"
+      >
+        <span class="bottom-nav-pill w-10 h-7 rounded-full flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label text-[11px] font-medium tracking-tight">크루 소개</span>
+      </button>
+
+      <!-- 탭 4: 협업 문의 (바텀시트 호출) -->
+      <button
+        type="button"
+        id="bottom-nav-inquiry"
+        onclick="openInquiryModal()"
+        class="bottom-nav-item flex flex-col items-center justify-center gap-0.5 text-charcoal-600 active:scale-[0.95] min-h-[48px]"
+      >
+        <span class="bottom-nav-pill w-10 h-7 rounded-full flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </span>
+        <span class="bottom-nav-label text-[11px] font-medium tracking-tight">협업 문의</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       [팝업 페이지: 협업 문의] (모바일: 바텀시트 / 데스크톱: 중앙 모달)
+  ====================================================================== -->
+  <div
+    id="inquiry-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="inquiry-modal-title"
+    class="hidden fixed inset-0 z-50 bg-charcoal-900/55 backdrop-blur-xs overflow-y-auto p-0 md:p-6 flex items-end md:items-center justify-center"
+  >
+    <div
+      id="inquiry-modal-card"
+      class="mobile-sheet-animate modal-animate relative w-full max-w-3xl bg-beige-50 border-t md:border border-beige-300 rounded-t-3xl md:rounded-3xl shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
+    >
+      <!-- 모바일 전용 상단 드래그 핸들 바 -->
+      <div class="md:hidden pt-3 pb-1 flex justify-center bg-[#F7F3EC]">
+        <span class="w-10 h-1.5 rounded-full bg-charcoal-400/40"></span>
+      </div>
+
+      <!-- 모달 헤더 -->
+      <div
+        class="relative overflow-hidden px-5 sm:px-9 py-5 sm:py-6 border-b border-beige-300 flex items-start justify-between gap-4 shrink-0"
+        style="background: linear-gradient(135deg, #F7F3EC 0%, #ECE2D2 100%);"
+      >
+        <svg aria-hidden="true" class="pointer-events-none absolute -right-8 -bottom-10 w-44 h-44 opacity-45" viewBox="0 0 160 160" fill="none">
+          <circle cx="95" cy="95" r="64" stroke="#B86B4B" stroke-opacity="0.3" stroke-width="1.2" />
+          <circle cx="95" cy="95" r="42" fill="#D99B7E" fill-opacity="0.16" />
+        </svg>
+
+        <div class="relative z-10">
+          <!-- 모달 상단 공식 SU | 셀프유즈 SELF USE 풀 로고 -->
+          <div class="mb-2.5">
+            <svg viewBox="0 0 560 130" class="h-8 sm:h-10 w-auto select-none" fill="none">
+              <path d="M96 18 H38 C20 18 10 27 10 42 C10 57 20 66 38 66 H66 C74 66 78 69 78 75 C78 81 73 85 64 85 H32 V68 H12 V77 C12 96 25 108 46 108 H66 C85 108 96 97 96 80 C96 63 85 52 66 52 H39 C31 52 27 49 27 43 C27 37 31 34 39 34 H86 L96 18 Z" fill="#1C1917" />
+              <path d="M108 36 H126 V78 C126 90 133 97 142 97 C151 97 158 90 158 78 V36 H176 V79 C176 101 162 114 142 114 C122 114 108 101 108 79 V36 Z" fill="#1C1917" />
+              <line x1="204" y1="18" x2="204" y2="114" stroke="#1C1917" stroke-width="3" />
+              <text x="226" y="68" fill="#1C1917" font-family="'Noto Sans KR', sans-serif" font-weight="900" font-size="54" letter-spacing="2">셀프유즈</text>
+              <text x="229" y="104" fill="#1C1917" font-family="'Noto Sans KR', sans-serif" font-weight="600" font-size="21" letter-spacing="13">SELF USE</text>
+            </svg>
+          </div>
+
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-beige-50/90 border border-terra-300/70 text-[11px] font-bold tracking-wider uppercase mb-1.5 shadow-2xs">
+            <span class="text-grad-sunset">Collaboration Inquiry · 협업 문의</span>
+          </div>
+          <h2 id="inquiry-modal-title" class="font-serif text-xl sm:text-3xl font-bold text-grad-aurora-warm text-glow-warm leading-snug break-keep">
+            셀프유즈와 함께 새로운 이야기를 시작하세요
+          </h2>
+          <p class="text-xs sm:text-sm text-charcoal-600 mt-1">
+            작성하신 문의는 <strong class="font-bold text-grad-sunset">gi7617@gmail.com</strong>으로 바로 발송됩니다.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeInquiryModal()"
+          aria-label="협업 문의 팝업 닫기"
+          class="relative z-10 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-beige-50/90 border border-beige-300 text-charcoal-600 hover:text-charcoal-900 active:bg-beige-200 transition-colors shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 모달 본문 폼 (모바일 스크롤 가능 영역) -->
+      <form
+        id="collaboration-form"
+        class="p-5 sm:p-9 space-y-4 sm:space-y-5 overflow-y-auto"
+        style="padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));"
+      >
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <div>
+            <label for="sender-name" class="block text-sm font-semibold text-charcoal-900 mb-1.5">성함 / 소속 *</label>
+            <input
+              type="text"
+              id="sender-name"
+              required
+              placeholder="예: 홍길동 / OO문화재단"
+              class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-beige-100 border border-beige-300 text-base text-charcoal-900 placeholder-charcoal-400 focus:outline-none focus:border-terra-500 focus:ring-2 focus:ring-terra-500/20 transition-all"
+            />
+          </div>
+          <div>
+            <label for="sender-contact" class="block text-sm font-semibold text-charcoal-900 mb-1.5">회신받을 연락처 / 이메일 *</label>
+            <input
+              type="text"
+              id="sender-contact"
+              required
+              placeholder="예: example@email.com / 010-0000-0000"
+              class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-beige-100 border border-beige-300 text-base text-charcoal-900 placeholder-charcoal-400 focus:outline-none focus:border-terra-500 focus:ring-2 focus:ring-terra-500/20 transition-all"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="inquiry-type" class="block text-sm font-semibold text-charcoal-900 mb-1.5">문의 유형 선택</label>
+          <select
+            id="inquiry-type"
+            class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-beige-100 border border-beige-300 text-base text-charcoal-900 focus:outline-none focus:border-terra-500 focus:ring-2 focus:ring-terra-500/20 transition-all"
+          >
+            <option value="축제·행사 기획">축제·행사 기획</option>
+            <option value="브랜드·공간 스토리텔링">브랜드·공간 스토리텔링</option>
+            <option value="콘텐츠 제작">콘텐츠 제작</option>
+            <option value="기타 협업">기타 협업</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="inquiry-message" class="block text-sm font-semibold text-charcoal-900 mb-1.5">문의 내용 *</label>
+          <textarea
+            id="inquiry-message"
+            rows="4"
+            required
+            placeholder="기획 의도, 예상 일정, 함께 나누고 싶은 프로젝트 이야기를 자유롭게 적어주세요."
+            class="w-full px-4 py-3 rounded-xl bg-beige-100 border border-beige-300 text-base text-charcoal-900 placeholder-charcoal-400 focus:outline-none focus:border-terra-500 focus:ring-2 focus:ring-terra-500/20 transition-all resize-none"
+          ></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-beige-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="grid grid-cols-2 sm:flex sm:items-center gap-2">
+            <button
+              type="button"
+              onclick="copyText('gi7617@gmail.com', '이메일 주소(gi7617@gmail.com)가 복사되었습니다.')"
+              class="min-h-[44px] px-4 py-2.5 rounded-xl bg-beige-200 hover:bg-beige-300 active:scale-[0.98] text-charcoal-900 text-xs font-semibold transition-all text-center"
+            >
+              이메일 주소 복사
+            </button>
+            <button
+              type="button"
+              onclick="copyInquiryContent()"
+              class="min-h-[44px] px-4 py-2.5 rounded-xl bg-beige-200 hover:bg-beige-300 active:scale-[0.98] text-charcoal-900 text-xs font-semibold transition-all text-center"
+            >
+              문의 내용 복사
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            class="min-h-[50px] px-6 py-3.5 rounded-xl bg-charcoal-900 hover:bg-terra-500 active:scale-[0.98] text-beige-50 text-sm font-semibold transition-all flex items-center justify-center gap-2 shadow-sm"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span>gi7617@gmail.com으로 메일 보내기</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       빠른 문의 메신저 위젯 (모바일: 바텀시트 / 데스크톱: 우측 하단 플로팅 창)
+  ====================================================================== -->
+  <!-- 모바일 메신저 열림 시 배경 딤 오버레이 -->
+  <div
+    id="messenger-backdrop"
+    onclick="closeMessenger()"
+    class="hidden md:hidden fixed inset-0 z-40 bg-charcoal-900/45 backdrop-blur-2xs"
+  ></div>
+
+  <div class="fixed inset-x-0 bottom-0 md:inset-x-auto md:bottom-7 md:right-7 z-50 md:z-40 flex flex-col items-end pointer-events-none">
+    
+    <!-- 미니 메신저 팝업창 (모바일에서는 바텀시트, 데스크톱에서는 플로팅 팝업) -->
+    <div
+      id="messenger-popup"
+      class="hidden pointer-events-auto w-full md:w-[370px] md:mb-3 rounded-t-3xl md:rounded-3xl bg-beige-50 border-t md:border border-beige-300 shadow-2xl overflow-hidden mobile-sheet-animate modal-animate"
+    >
+      <!-- 모바일 드래그 핸들 -->
+      <div class="md:hidden bg-charcoal-900 pt-2.5 pb-0.5 flex justify-center">
+        <span class="w-10 h-1 rounded-full bg-beige-300/40"></span>
+      </div>
+
+      <!-- 메신저 헤더 -->
+      <div class="bg-charcoal-900 text-beige-50 px-5 py-3.5 md:py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-beige-50 border border-terra-300/70 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 186 130" class="w-6 h-auto" fill="none">
+              <path d="M96 18 H38 C20 18 10 27 10 42 C10 57 20 66 38 66 H66 C74 66 78 69 78 75 C78 81 73 85 64 85 H32 V68 H12 V77 C12 96 25 108 46 108 H66 C85 108 96 97 96 80 C96 63 85 52 66 52 H39 C31 52 27 49 27 43 C27 37 31 34 39 34 H86 L96 18 Z" fill="#1C1917" />
+              <path d="M108 36 H126 V78 C126 90 133 97 142 97 C151 97 158 90 158 78 V36 H176 V79 C176 101 162 114 142 114 C122 114 108 101 108 79 V36 Z" fill="#1C1917" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-bold flex items-center gap-1.5">
+              <span>셀프유즈 빠른 문의 메신저</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+            <p class="text-[11px] text-beige-300">gi7617@gmail.com 즉시 메일 발송</p>
+          </div>
+        </div>
+        <button
+          id="close-messenger-btn"
+          type="button"
+          aria-label="메신저 닫기"
+          class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-beige-300 hover:text-white hover:bg-white/10 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 대화 안내 & 빠른 문의 주제 선택 -->
+      <div id="messenger-chat-body" class="p-4 space-y-3 max-h-[220px] overflow-y-auto bg-beige-100/90 text-sm">
+        <div class="flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-charcoal-900 text-beige-50 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+            SU
+          </div>
+          <div class="bg-beige-50 border border-beige-300/80 rounded-2xl rounded-tl-none px-4 py-3 text-charcoal-800 leading-relaxed text-xs sm:text-sm">
+            안녕하세요! 문화 기획 크루 <strong>셀프유즈</strong>입니다.<br />
+            문의 주제를 선택하고 메시지를 남기시면 <strong>gi7617@gmail.com</strong>으로 바로 전송됩니다.
+          </div>
+        </div>
+
+        <div class="pl-9 flex flex-wrap gap-1.5" id="topic-chips">
+          <button type="button" data-topic="축제·행사 기획" class="topic-chip active min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold bg-terra-500 text-white border border-terra-500 transition-colors">
+            축제·행사 기획
+          </button>
+          <button type="button" data-topic="브랜드·공간 스토리텔링" class="topic-chip min-h-[36px] px-3 py-1.5 rounded-full text-xs font-medium bg-beige-50 text-charcoal-800 border border-beige-300 hover:border-terra-500 transition-colors">
+            브랜드·공간 스토리텔링
+          </button>
+          <button type="button" data-topic="콘텐츠 제작·기타" class="topic-chip min-h-[36px] px-3 py-1.5 rounded-full text-xs font-medium bg-beige-50 text-charcoal-800 border border-beige-300 hover:border-terra-500 transition-colors">
+            콘텐츠 제작·기타
+          </button>
+        </div>
+      </div>
+
+      <!-- 메시지 입력 및 발송 폼 -->
+      <form
+        id="messenger-form"
+        class="p-4 bg-beige-50 border-t border-beige-300/80 space-y-2.5"
+        style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));"
+      >
+        <input
+          type="text"
+          id="msg-sender"
+          placeholder="성함 / 연락처 (예: 홍길동 010-0000-0000)"
+          class="w-full min-h-[44px] px-3.5 py-2.5 text-base md:text-xs rounded-xl bg-beige-100 border border-beige-300 text-charcoal-900 placeholder-charcoal-400 focus:outline-none focus:border-terra-500"
+        />
+        <textarea
+          id="msg-text"
+          rows="2"
+          required
+          placeholder="이메일로 보낼 문의 메시지를 입력하세요..."
+          class="w-full px-3.5 py-2.5 text-base md:text-sm rounded-xl bg-beige-100 border border-beige-300 text-charcoal-900 placeholder-charcoal-400 focus:outline-none focus:border-terra-500 resize-none"
+        ></textarea>
+        <button
+          type="submit"
+          class="w-full min-h-[48px] py-3 px-4 rounded-xl bg-terra-500 hover:bg-terra-600 active:scale-[0.98] text-white text-sm md:text-xs font-semibold transition-all flex items-center justify-center gap-1.5 shadow-xs"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>이메일로 메시지 보내기 (gi7617@gmail.com)</span>
+        </button>
+        <div class="flex items-center justify-between pt-1 text-xs md:text-[11px] text-charcoal-600">
+          <button
+            type="button"
+            onclick="copyText('gi7617@gmail.com', 'gi7617@gmail.com 주소가 복사되었습니다.')"
+            class="min-h-[36px] px-1 hover:text-charcoal-900 underline underline-offset-2"
+          >
+            이메일 주소 복사
+          </button>
+          <button
+            type="button"
+            onclick="copyMessengerDraft()"
+            class="min-h-[36px] px-1 text-terra-500 font-semibold hover:underline"
+          >
+            입력 내용 복사
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 데스크톱 전용 우측 하단 플로팅 '문의하기' 버튼 (모바일에서는 상단 헤더 & 하단 탭 바 사용) -->
+    <button
+      id="toggle-messenger-btn"
+      type="button"
+      class="hidden md:flex pointer-events-auto group items-center gap-2.5 pl-3 pr-5 py-2.5 rounded-full bg-charcoal-900 hover:bg-terra-500 text-beige-50 shadow-xl transition-all duration-300 hover:scale-[1.03]"
+    >
+      <span class="w-7 h-7 rounded-full bg-beige-50 flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 186 130" class="w-5 h-auto" fill="none">
+          <path d="M96 18 H38 C20 18 10 27 10 42 C10 57 20 66 38 66 H66 C74 66 78 69 78 75 C78 81 73 85 64 85 H32 V68 H12 V77 C12 96 25 108 46 108 H66 C85 108 96 97 96 80 C96 63 85 52 66 52 H39 C31 52 27 49 27 43 C27 37 31 34 39 34 H86 L96 18 Z" fill="#1C1917" />
+          <path d="M108 36 H126 V78 C126 90 133 97 142 97 C151 97 158 90 158 78 V36 H176 V79 C176 101 162 114 142 114 C122 114 108 101 108 79 V36 Z" fill="#1C1917" />
+        </svg>
+      </span>
+      <span class="text-sm font-semibold tracking-tight">문의하기</span>
+    </button>
+  </div>
+
+  <!-- =====================================================================
+       하단 토스트 알림 (모바일 하단 탭 바 위로 표시)
+  ====================================================================== -->
+  <div
+    id="toast-notification"
+    class="fixed bottom-24 md:bottom-24 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2 max-w-[92vw]"
+  >
+    <div id="toast-text" class="px-5 py-3 rounded-full bg-charcoal-900 text-beige-50 text-xs sm:text-sm font-medium shadow-lg border border-charcoal-800 text-center">
+      안내 메시지
+    </div>
+  </div>
+
+  <script>
+    const TARGET_EMAIL = 'gi7617@gmail.com';
+    let selectedMessengerTopic = '축제·행사 기획';
+
+    // ===================================================================
+    // 1. SPA 페이지 전환 ('intro' | 'philosophy' | 'crew')
+    // ===================================================================
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page-view').forEach(section => {
+        section.classList.remove('active');
+      });
+      const targetPage = document.getElementById(`page-${pageId}`);
+      if (targetPage) {
+        targetPage.classList.add('active');
+      }
+
+      // 데스크톱 상단 탭 동기화
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        if (tab.dataset.page === pageId) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
+
+      // 모바일 하단 탭 바 동기화
+      document.querySelectorAll('.bottom-nav-item').forEach(tab => {
+        if (tab.dataset.page === pageId) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ===================================================================
+    // 2. 협업 문의 팝업 모달 / 모바일 바텀시트 열기·닫기
+    // ===================================================================
+    const inquiryModal = document.getElementById('inquiry-modal');
+    const bottomNavInquiry = document.getElementById('bottom-nav-inquiry');
+
+    function openInquiryModal() {
+      closeMessenger();
+      inquiryModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (bottomNavInquiry) {
+        bottomNavInquiry.classList.add('active');
+      }
+      setTimeout(() => {
+        document.getElementById('sender-name').focus();
+      }, 120);
+    }
+
+    function closeInquiryModal() {
+      inquiryModal.classList.add('hidden');
+      document.body.style.overflow = '';
+      if (bottomNavInquiry) {
+        bottomNavInquiry.classList.remove('active');
+      }
+    }
+
+    inquiryModal.addEventListener('click', (e) => {
+      if (e.target === inquiryModal) {
+        closeInquiryModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!inquiryModal.classList.contains('hidden')) {
+          closeInquiryModal();
+        }
+        if (!messengerPopup.classList.contains('hidden')) {
+          closeMessenger();
+        }
+      }
+    });
+
+    // ===================================================================
+    // 3. 토스트 알림 및 클립보드 복사 유틸리티
+    // ===================================================================
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 3200);
+    }
+
+    function copyText(text, successMessage) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage || '클립보드에 복사되었습니다.');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyInquiryContent() {
+      const name = document.getElementById('sender-name').value.trim() || '(미입력)';
+      const contact = document.getElementById('sender-contact').value.trim() || '(미입력)';
+      const type = document.getElementById('inquiry-type').value;
+      const message = document.getElementById('inquiry-message').value.trim() || '(내용 미입력)';
+
+      const formatted = [
+        `[셀프유즈 협업 문의] ${type} - ${name}`,
+        `■ 성함 / 소속: ${name}`,
+        `■ 연락처 / 이메일: ${contact}`,
+        `■ 문의 유형: ${type}`,
+        `■ 문의 내용:`,
+        `${message}`
+      ].join('\n');
+
+      copyText(formatted, '작성하신 문의 내용이 클립보드에 복사되었습니다.');
+    }
+
+    document.getElementById('collaboration-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('sender-name').value.trim();
+      const contact = document.getElementById('sender-contact').value.trim();
+      const type = document.getElementById('inquiry-type').value;
+      const message = document.getElementById('inquiry-message').value.trim();
+
+      const subject = `[셀프유즈 협업 문의] ${type} - ${name}`;
+      const body = [
+        `안녕하세요, 문화 기획 크루 셀프유즈(SELF USE)에 협업을 문의드립니다.`,
+        ``,
+        `■ 성함 / 소속: ${name}`,
+        `■ 회신받을 연락처 / 이메일: ${contact}`,
+        `■ 문의 유형: ${type}`,
+        ``,
+        `■ 문의 내용:`,
+        `${message}`
+      ].join('\n');
+
+      showToast(`${TARGET_EMAIL} 으로 메일 작성 창을 엽니다.`);
+      const mailtoUrl = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
+    });
+
+    // ===================================================================
+    // 4. 빠른 문의 메신저 위젯 제어 (모바일 바텀시트 & 데스크톱 플로팅)
+    // ===================================================================
+    const toggleMessengerBtn = document.getElementById('toggle-messenger-btn');
+    const closeMessengerBtn = document.getElementById('close-messenger-btn');
+    const messengerPopup = document.getElementById('messenger-popup');
+    const messengerBackdrop = document.getElementById('messenger-backdrop');
+
+    function openMessenger() {
+      messengerPopup.classList.remove('hidden');
+      messengerBackdrop.classList.remove('hidden');
+      if (window.innerWidth < 768) {
+        document.body.style.overflow = 'hidden';
+      }
+      setTimeout(() => {
+        document.getElementById('msg-text').focus();
+      }, 120);
+    }
+
+    function closeMessenger() {
+      messengerPopup.classList.add('hidden');
+      messengerBackdrop.classList.add('hidden');
+      if (inquiryModal.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    toggleMessengerBtn.addEventListener('click', () => {
+      if (messengerPopup.classList.contains('hidden')) {
+        openMessenger();
+      } else {
+        closeMessenger();
+      }
+    });
+
+    closeMessengerBtn.addEventListener('click', closeMessenger);
+
+    document.querySelectorAll('.topic-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.topic-chip').forEach(c => {
+          c.classList.remove('active', 'bg-terra-500', 'text-white', 'border-terra-500', 'font-semibold');
+          c.classList.add('bg-beige-50', 'text-charcoal-800', 'border-beige-300', 'font-medium');
+        });
+        chip.classList.add('active', 'bg-terra-500', 'text-white', 'border-terra-500', 'font-semibold');
+        chip.classList.remove('bg-beige-50', 'text-charcoal-800', 'border-beige-300', 'font-medium');
+        selectedMessengerTopic = chip.dataset.topic;
+      });
+    });
+
+    function copyMessengerDraft() {
+      const sender = document.getElementById('msg-sender').value.trim() || '방문자';
+      const msg = document.getElementById('msg-text').value.trim();
+      if (!msg) {
+        showToast('복사할 메시지를 먼저 입력해 주세요.');
+        return;
+      }
+      copyText(
+        `[셀프유즈 빠른 문의 - ${selectedMessengerTopic} / ${sender}]\n${msg}`,
+        '메신저 입력 내용이 복사되었습니다.'
+      );
+    }
+
+    document.getElementById('messenger-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const senderInfo = document.getElementById('msg-sender').value.trim() || '홈페이지 방문자';
+      const msgText = document.getElementById('msg-text').value.trim();
+      if (!msgText) return;
+
+      const chatBody = document.getElementById('messenger-chat-body');
+      const userBubble = document.createElement('div');
+      userBubble.className = 'flex justify-end';
+      userBubble.innerHTML = `
+        <div class="bg-charcoal-900 text-beige-50 rounded-2xl rounded-tr-none px-4 py-2.5 max-w-[82%] text-xs sm:text-sm leading-relaxed">
+          <div class="text-[10px] text-beige-300 mb-0.5">[${selectedMessengerTopic}]</div>
+          ${msgText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+        </div>
+      `;
+      chatBody.appendChild(userBubble);
+      chatBody.scrollTop = chatBody.scrollHeight;
+
+      const subject = `[셀프유즈 빠른 문의] ${selectedMessengerTopic} - ${senderInfo}`;
+      const body = [
+        `문의 유형: ${selectedMessengerTopic}`,
+        `보낸 분: ${senderInfo}`,
+        ``,
+        `문의 내용:`,
+        `${msgText}`
+      ].join('\n');
+
+      document.getElementById('msg-text').value = '';
+      showToast(`${TARGET_EMAIL} 으로 메일 작성 창을 엽니다.`);
+
+      const mailtoUrl = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setTimeout(() => {
+        window.location.href = mailtoUrl;
+      }, 200);
+    });
+  </script>
+</body>
+</html>
